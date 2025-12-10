@@ -1,0 +1,31 @@
+services:
+  tts-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tts-api
+    ports:
+      - "8030:8030"
+    volumes:
+      # Mount your ONNX models and voice styles
+      - ./assets/onnx:/app/assets/onnx:ro
+      - ./assets/voice_styles:/app/assets/voice_styles:ro
+      # Mount output directory (persistent)
+      - ./outputs:/app/outputs
+    environment:
+      - ONNX_DIR=/app/assets/onnx
+      - VOICE_STYLES_DIR=/app/assets/voice_styles
+      - USE_GPU=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8030/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - tts-network
+
+networks:
+  tts-network:
+    driver: bridge
